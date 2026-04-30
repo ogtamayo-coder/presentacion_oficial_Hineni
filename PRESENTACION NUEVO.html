@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hineni — Sistema de Inteligencia Comercial para Hospitality</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #2c1594;
+    --red1: #ff3131;
+    --red2: #ff5757;
+    --white: #ffffff;
+    --light: #f7f7fb;
+    --dark: #0d0d1a;
+    --gray: #6b7280;
+    --border: rgba(44,21,148,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    font-family: 'Open Sans', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* ── SHELL ── */
+  #app {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── SLIDES ── */
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .55s cubic-bezier(.4,0,.2,1), transform .55s cubic-bezier(.4,0,.2,1);
+    transform: translateY(30px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+  }
+  .slide.exit-up {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(13,13,26,.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .nav-logo {
+    height: 32px;
+    opacity: .95;
+  }
+  .nav-dots {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.35);
+    cursor: pointer;
+    transition: all .3s;
+    background: transparent;
+  }
+  .dot.active {
+    background: var(--red1);
+    border-color: var(--red1);
+    transform: scale(1.3);
+  }
+  .nav-arrows {
+    display: flex;
+    gap: 10px;
+  }
+  .arrow-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.2);
+    background: transparent;
+    color: var(--white);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    transition: all .25s;
+  }
+  .arrow-btn:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .arrow-btn:disabled {
+    opacity: .25;
+    cursor: default;
+  }
+
+  /* ── SLIDE LABEL ── */
+  .slide-label {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.3);
+    z-index: 100;
+  }
+
+  /* ═══════════════════════════════
+     SLIDE 1 — CARÁTULA
+  ═══════════════════════════════ */
+  #s1 {
+    background: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s1-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .s1-glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: .35;
+  }
+  .s1-glow.g1 {
+    width: 560px; height: 560px;
+    background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+    top: -180px; left: -120px;
+    animation: pulse1 6s ease-in-out infinite;
+  }
+  .s1-glow.g2 {
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, var(--red1) 0%, transparent 70%);
+    bottom: -100px; right: -80px;
+    animation: pulse2 7s ease-in-out infinite;
+  }
+  @keyframes pulse1 {
+    0%,100%{transform:scale(1) translate(0,0);}
+    50%{transform:scale(1.1) translate(20px,15px);}
+  }
+  @keyframes pulse2 {
+    0%,100%{transform:scale(1) translate(0,0);}
+    50%{transform:scale(1.15) translate(-15px,-10px);}
+  }
+  .s1-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .s1-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 24px;
+    animation: fadeUp .8s .2s both;
+  }
+  @keyframes fadeUp {
+    from{opacity:0;transform:translateY(28px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  .s1-logo-wrap {
+    margin-bottom: 40px;
+  }
+  .s1-logo {
+    height: 58px;
+    filter: brightness(0) invert(1);
+  }
+  .s1-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--red2);
+    margin-bottom: 22px;
+    border: 1px solid rgba(255,87,87,.3);
+    padding: 6px 18px;
+    border-radius: 100px;
+  }
+  .s1-hero {
+    font-size: clamp(38px, 5vw, 68px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -.02em;
+    color: var(--white);
+    margin-bottom: 22px;
+  }
+  .s1-hero span {
+    background: linear-gradient(120deg, var(--red1), var(--red2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .s1-support {
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(255,255,255,.75);
+    margin-bottom: 10px;
+  }
+  .s1-sub {
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(255,255,255,.4);
+    letter-spacing: .06em;
+  }
+  .s1-cta {
+    margin-top: 42px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--red1), var(--red2));
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 14px 36px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    transition: transform .25s, box-shadow .25s;
+    box-shadow: 0 8px 32px rgba(255,49,49,.35);
+  }
+  .s1-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 42px rgba(255,49,49,.45);
+  }
+  .s1-proof-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 32px auto 0;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 16px;
+    padding: 18px 32px;
+    max-width: 520px;
+    animation: fadeUp .8s .5s both;
+  }
+  .s1-proof-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    gap: 3px;
+  }
+  .s1-proof-item strong {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+  }
+  .s1-proof-item span {
+    font-size: 10px;
+    color: rgba(255,255,255,.45);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .s1-proof-divider {
+    width: 1px;
+    height: 40px;
+    background: rgba(255,255,255,.12);
+    flex-shrink: 0;
+    margin: 0 8px;
+  }
+  #heroCounter {
+    background: linear-gradient(120deg, var(--red1), var(--red2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ═══════════════════════════════
+     SLIDE 2 — PRESENTACIÓN
+  ═══════════════════════════════ */
+  #s2 {
+    background: var(--light);
+    color: var(--dark);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 90px 0 60px;
+  }
+  .s2-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 40px;
+    width: 100%;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--red1);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::before {
+    content: '';
+    width: 28px; height: 2px;
+    background: var(--red1);
+    display: block;
+  }
+  .s2-headline {
+    font-size: clamp(26px, 3.2vw, 42px);
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.15;
+    margin-bottom: 28px;
+    letter-spacing: -.01em;
+  }
+  .s2-body {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #374151;
+    max-width: 780px;
+  }
+  .s2-body strong {
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .s2-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .pill {
+    background: var(--primary);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 20px;
+    border-radius: 100px;
+    letter-spacing: .05em;
+  }
+  .pill.red {
+    background: linear-gradient(135deg, var(--red1), var(--red2));
+  }
+  .pill.outline {
+    background: transparent;
+    border: 1.5px solid var(--primary);
+    color: var(--primary);
+  }
+
+  /* ═══════════════════════════════
+     SLIDE 3 — CÓMO TRABAJAMOS
+  ═══════════════════════════════ */
+  #s3 {
+    background: var(--dark);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 90px 0 40px;
+    overflow-y: auto;
+  }
+  .s3-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px;
+    width: 100%;
+  }
+  .s3-intro {
+    margin-bottom: 36px;
+  }
+  .s3-intro p {
+    font-size: 15px;
+    color: rgba(255,255,255,.55);
+    max-width: 620px;
+    line-height: 1.7;
+    margin-top: 10px;
+  }
+  /* ── ACCORDION S3 ── */
+  .s3-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .s3-acc-item {
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color .25s;
+    background: rgba(255,255,255,.03);
+  }
+  .s3-acc-item:hover {
+    border-color: rgba(255,255,255,.14);
+  }
+  .s3-acc-item.open {
+    border-color: rgba(255,87,87,.35);
+    background: rgba(44,21,148,.1);
+  }
+  .s3-acc-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    text-align: left;
+    transition: background .2s;
+  }
+  .s3-acc-btn:hover {
+    background: rgba(255,255,255,.04);
+  }
+  .s3-acc-btn:focus-visible {
+    outline: 2px solid var(--red2);
+    outline-offset: -2px;
+    border-radius: 14px;
+  }
+  .s3-acc-num {
+    width: 38px; height: 38px;
+    border-radius: 9px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--red2);
+    letter-spacing: .08em;
+    flex-shrink: 0;
+    transition: background .2s, border-color .2s;
+  }
+  .s3-acc-item.open .s3-acc-num {
+    background: rgba(255,49,49,.15);
+    border-color: rgba(255,87,87,.4);
+  }
+  .s3-acc-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.3;
+  }
+  .s3-acc-title span {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: rgba(255,255,255,.4);
+    margin-top: 2px;
+  }
+  .s3-acc-chevron-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .s3-acc-chevron {
+    width: 30px; height: 30px;
+    border-radius: 7px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.4);
+    transition: transform .3s cubic-bezier(.4,0,.2,1), background .2s, border-color .2s, color .2s;
+  }
+  .s3-acc-item.open .s3-acc-chevron {
+    transform: rotate(180deg);
+    background: rgba(255,49,49,.15);
+    border-color: rgba(255,87,87,.4);
+    color: var(--red2);
+  }
+  .s3-acc-hint {
+    font-size: 10px;
+    color: rgba(255,255,255,.25);
+    line-height: 1;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .s3-acc-item:not(.open) .s3-acc-btn:hover .s3-acc-hint {
+    opacity: 1;
+  }
+  .s3-acc-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .32s cubic-bezier(.4,0,.2,1);
+  }
+  .s3-acc-item.open .s3-acc-body {
+    grid-template-rows: 1fr;
+  }
+  .s3-acc-body-inner {
+    overflow: hidden;
+  }
+  .s3-acc-content {
+    padding: 0 18px 16px 70px;
+  }
+  .s3-acc-detail {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 9px;
+    padding: 12px 16px;
+  }
+  .s3-acc-detail p {
+    font-size: 13px;
+    color: rgba(255,255,255,.55);
+    line-height: 1.65;
+  }
+  .s3-acc-detail ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .s3-acc-detail ul li {
+    font-size: 13px;
+    color: rgba(255,255,255,.55);
+    padding: 5px 0 5px 18px;
+    position: relative;
+    line-height: 1.5;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .s3-acc-detail ul li:last-child { border-bottom: none; }
+  .s3-acc-detail ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--red2);
+    font-size: 11px;
+    top: 7px;
+  }
+  .s3-transversal {
+    background: linear-gradient(135deg, rgba(44,21,148,.25), rgba(255,87,87,.1));
+    border: 1px solid rgba(44,21,148,.4);
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 16px;
+  }
+  .s3-transversal h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--red2);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .s3-transversal p {
+    font-size: 13px;
+    color: rgba(255,255,255,.6);
+    line-height: 1.65;
+  }
+  .s3-adicionales {
+    background: rgba(255,255,255,.03);
+    border: 1px dashed rgba(255,255,255,.12);
+    border-radius: 16px;
+    padding: 20px 26px;
+  }
+  .s3-adicionales h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,.5);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .s3-adicionales p {
+    font-size: 13px;
+    color: rgba(255,255,255,.4);
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+  .s3-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .s3-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 100px;
+    border: 1px solid rgba(255,255,255,.18);
+    color: rgba(255,255,255,.55);
+  }
+  .s3-note {
+    font-size: 11px;
+    color: rgba(255,255,255,.25);
+    margin-top: 14px;
+    font-style: italic;
+  }
+
+  /* ═══════════════════════════════
+     SLIDE 4 — ALIADOS
+  ═══════════════════════════════ */
+  #s4 {
+    background: var(--light);
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 0;
+  }
+  .s4-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px;
+    width: 100%;
+    text-align: center;
+  }
+  .s4-inner .section-label {
+    justify-content: center;
+  }
+  .s4-inner .section-label::before { display: none; }
+  .s4-headline {
+    font-size: clamp(24px, 3vw, 38px);
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 14px;
+  }
+  .s4-sub {
+    font-size: 15px;
+    color: var(--gray);
+    margin-bottom: 52px;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.65;
+  }
+  .s4-logos {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 32px;
+  }
+  .partner-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .3s;
+    min-width: 180px;
+    max-width: 220px;
+    flex: 1;
+    box-shadow: 0 2px 16px rgba(44,21,148,.06);
+  }
+  .partner-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 8px 32px rgba(44,21,148,.14);
+    transform: translateY(-4px);
+  }
+  .partner-card img {
+    max-height: 56px;
+    max-width: 150px;
+    object-fit: contain;
+    filter: none;
+    opacity: 1;
+    transition: all .3s;
+  }
+  .partner-card:hover img {
+    filter: grayscale(0);
+    opacity: 1;
+  }
+
+  /* ═══════════════════════════════
+     SLIDE 5 — CLIENTES
+  ═══════════════════════════════ */
+  #s5 {
+    background: var(--dark);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 72px 0 32px;
+    overflow-y: auto;
+  }
+  .s5-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 40px;
+    width: 100%;
+  }
+  .s5-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .s5-headline {
+    font-size: clamp(22px, 2.8vw, 36px);
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .s5-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,.4);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.65;
+  }
+  /* ── LAYOUT DUAL ── */
+  .s5-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  /* ── MAP PANEL ── */
+  .s5-map-panel {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 20px;
+    padding: 24px 20px;
+    position: relative;
+  }
+  .s5-map-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--red2);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s5-map-title::before {
+    content: '';
+    width: 18px; height: 2px;
+    background: var(--red2);
+    display: block;
+  }
+  .s5-map-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .s5-map-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  /* Peru map regions */
+  .peru-region {
+    fill: rgba(44,21,148,.25);
+    stroke: rgba(44,21,148,.5);
+    stroke-width: 0.8;
+    transition: fill .3s;
+  }
+  .peru-region.highlighted {
+    fill: rgba(44,21,148,.55);
+    stroke: var(--red2);
+    stroke-width: 1.2;
+  }
+  /* Map pins */
+  .map-pin-group { cursor: pointer; }
+  .map-pin-group:hover .pin-circle { transform: scale(1.3); }
+  .pin-circle {
+    transition: transform .25s;
+    transform-origin: center;
+  }
+  .pin-pulse {
+    animation: pinPulse 2s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes pinPulse {
+    0%,100%{ opacity:.6; r:8; }
+    50%{ opacity:0; r:14; }
+  }
+  .pin-label {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 7px;
+    font-weight: 700;
+    fill: white;
+    pointer-events: none;
+  }
+  /* Tooltip */
+  .map-tooltip {
+    position: absolute;
+    background: rgba(13,13,26,.95);
+    border: 1px solid rgba(255,87,87,.4);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 12px;
+    color: white;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  .map-tooltip.visible { opacity: 1; }
+  .map-tooltip strong { color: var(--red2); display: block; margin-bottom: 3px; }
+  /* Legend */
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: rgba(255,255,255,.55);
+    background: rgba(255,255,255,.05);
+    padding: 5px 12px;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .legend-item:hover { background: rgba(44,21,148,.3); color: white; }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red1);
+    flex-shrink: 0;
+  }
+  /* ── CLIENTS PANEL ── */
+  .s5-clients-panel {}
+  .s5-clients-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.4);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s5-clients-title::before {
+    content: '';
+    width: 18px; height: 2px;
+    background: rgba(255,255,255,.2);
+    display: block;
+  }
+  .s5-logos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .client-card {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 14px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all .3s;
+    min-height: 90px;
+    cursor: default;
+  }
+  .client-card:hover {
+    background: rgba(44,21,148,.2);
+    border-color: rgba(44,21,148,.5);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(44,21,148,.2);
+  }
+  .client-card img {
+    max-height: 46px;
+    max-width: 110px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    opacity: .55;
+    transition: all .3s;
+  }
+  .client-card:hover img { opacity: 1; }
+  .client-location {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(255,87,87,.6);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .client-location::before { content: '📍'; font-size: 8px; }
+  @media (max-width: 900px) {
+    .s5-layout { grid-template-columns: 1fr; }
+    .s5-logos { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .s5-logos { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ═══════════════════════════════
+     SLIDE 6 — CONTACTO
+  ═══════════════════════════════ */
+  #s6 {
+    background: #2c1594;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .s6-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .s6-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .s6-circle.c1 {
+    width: 600px; height: 600px;
+    bottom: -300px; right: -200px;
+  }
+  .s6-circle.c2 {
+    width: 400px; height: 400px;
+    top: -200px; left: -100px;
+  }
+  .s6-inner {
+    position: relative;
+    z-index: 2;
+    color: #ffffff;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 40px;
+    width: 100%;
+    text-align: center;
+  }
+  .s6-logo {
+    height: 48px;
+    filter: brightness(0) invert(1);
+    margin-bottom: 32px;
+  }
+  .s6-name {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .s6-role {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,.55);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+  .s6-contacts {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .s6-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 100px;
+    padding: 10px 22px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--white);
+    text-decoration: none;
+    transition: all .25s;
+  }
+  .s6-contact-item:hover {
+    background: rgba(255,255,255,.2);
+    transform: translateY(-2px);
+  }
+  .s6-contact-item span { font-size: 16px; }
+  .s6-divider {
+    width: 60px; height: 2px;
+    background: rgba(255,255,255,.25);
+    margin: 0 auto 32px;
+    border-radius: 2px;
+  }
+  .s6-conditions {
+    background: rgba(0,0,0,.2);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 16px;
+    padding: 24px 32px;
+    text-align: left;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .s6-conditions h4 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--red2);
+    margin-bottom: 14px;
+  }
+  .s6-conditions ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s6-conditions li {
+    font-size: 13px;
+    color: rgba(255,255,255,.7);
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .s6-conditions li::before {
+    content: '→';
+    color: var(--red2);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ═══════════════════════════════
+     SLIDE 3rm — ROADMAP
+  ═══════════════════════════════ */
+  #s3rm {
+    background: var(--dark);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 80px 0 32px;
+    overflow-y: auto;
+    position: relative;
+  }
+  .s3rm-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .s3rm-glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: .18;
+  }
+  .s3rm-glow.g1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+    top: -200px; right: -100px;
+  }
+  .s3rm-glow.g2 {
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, var(--red1) 0%, transparent 70%);
+    bottom: -100px; left: -80px;
+  }
+  .s3rm-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+  }
+  .s3rm-header {
+    margin-bottom: 28px;
+  }
+  .s3rm-headline {
+    font-size: clamp(22px,2.8vw,34px);
+    font-weight: 800;
+    color: white;
+    margin-bottom: 6px;
+    letter-spacing: -.01em;
+    line-height: 1.15;
+  }
+  .s3rm-subline {
+    font-size: 14px;
+    color: rgba(255,255,255,.45);
+    line-height: 1.6;
+  }
+
+  /* TABS */
+  .rm-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 24px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 16px;
+    padding: 12px 16px;
+  }
+  .rm-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all .25s;
+    flex: 1;
+    text-align: left;
+  }
+  .rm-tab:hover { background: rgba(255,255,255,.04); }
+  .rm-tab.active {
+    background: rgba(44,21,148,.3);
+    border-color: rgba(44,21,148,.5);
+  }
+  .rm-tab-num {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--red2);
+    letter-spacing: .12em;
+    flex-shrink: 0;
+    width: 24px;
+  }
+  .rm-tab-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,.55);
+    line-height: 1.3;
+  }
+  .rm-tab.active .rm-tab-label { color: white; }
+  .rm-tab-connector {
+    height: 1px;
+    flex-shrink: 0;
+    width: 28px;
+    background: rgba(255,255,255,.1);
+    margin: 0 2px;
+  }
+
+  /* PANELS */
+  .rm-panels { position: relative; }
+  .rm-panel {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+    animation: rmFadeIn .35s ease both;
+  }
+  .rm-panel.active { display: grid; }
+  @keyframes rmFadeIn {
+    from { opacity:0; transform: translateY(12px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .rm-phase-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--red2);
+    border: 1px solid rgba(255,87,87,.3);
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+  }
+  .rm-panel-title {
+    font-size: clamp(17px,2vw,22px);
+    font-weight: 800;
+    color: white;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .rm-panel-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,.5);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .rm-kpis {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .rm-kpi {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    color: rgba(255,255,255,.7);
+  }
+  .rm-kpi.green {
+    background: rgba(44,21,148,.12);
+    border-color: rgba(44,21,148,.25);
+  }
+  .rm-kpi-icon { font-size: 14px; flex-shrink: 0; }
+  .rm-output {
+    background: rgba(44,21,148,.2);
+    border: 1px solid rgba(44,21,148,.4);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,.7);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .rm-output.success {
+    background: rgba(255,49,49,.1);
+    border-color: rgba(255,49,49,.3);
+  }
+  .rm-output-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--red2);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* TWO COLS (phase 2) */
+  .rm-two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .rm-col-block {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .rm-col-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.4);
+    margin-bottom: 8px;
+  }
+  .dot-accent {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #2c1594;
+    flex-shrink: 0;
+  }
+  .dot-accent.red { background: #ff3131; }
+  .rm-kpi.sm {
+    padding: 6px 9px;
+    font-size: 11px;
+    border-radius: 7px;
+  }
+
+  /* MINI TIMELINE (phase 3) */
+  .rm-timeline-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 16px;
+    position: relative;
+    padding-left: 20px;
+  }
+  .rm-timeline-mini::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--red1), rgba(255,49,49,.1));
+    border-radius: 2px;
+  }
+  .rm-tm-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    position: relative;
+  }
+  .rm-tm-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--red1);
+    border: 2px solid var(--dark);
+    flex-shrink: 0;
+    position: absolute;
+    left: -17px;
+    top: 12px;
+    box-shadow: 0 0 8px rgba(255,49,49,.5);
+  }
+  .rm-tm-content {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 10px;
+    padding: 9px 13px;
+    flex: 1;
+  }
+  .rm-tm-content strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 2px;
+  }
+  .rm-tm-content span {
+    font-size: 11px;
+    color: rgba(255,255,255,.45);
+    line-height: 1.4;
+  }
+
+  /* VISUALS RIGHT PANEL */
+  .rm-panel-right {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 18px;
+    padding: 24px;
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Visual 0 — Metric bars */
+  .rm-visual-0 {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+  .rm-metric-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: rgba(255,255,255,.55);
+  }
+  .rm-metric-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,.08);
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .rm-metric-bar::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: var(--w);
+    background: linear-gradient(90deg, #2c1594, #ff3131);
+    border-radius: 3px;
+    animation: barGrow .6s .1s ease both;
+  }
+  @keyframes barGrow {
+    from { width: 0; }
+    to   { width: var(--w); }
+  }
+  .rm-metric-card span { width: 55px; flex-shrink: 0; }
+  .rm-metric-card strong { width: 50px; text-align: right; color: white; font-weight: 700; font-size: 12px; }
+  .rm-mix-donut {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,.06);
+  }
+  .rm-mix-donut svg { width: 70px; height: 70px; flex-shrink: 0; }
+  .rm-donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+    color: rgba(255,255,255,.55);
+  }
+  .rm-donut-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rm-donut-legend i {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Visual 1 — Funnel */
+  .rm-visual-1 { width: 100%; }
+  .rm-funnel {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+  }
+  .rm-funnel-stage {
+    width: var(--w);
+    background: var(--c);
+    border-radius: 6px;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: rgba(255,255,255,.8);
+    margin: 0 auto;
+    transition: all .3s;
+  }
+  .rm-funnel-stage strong { font-weight: 700; font-size: 12px; }
+  .rm-funnel-note {
+    font-size: 10px;
+    color: rgba(255,255,255,.25);
+    text-align: center;
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  /* Visual 2 — Gantt */
+  .rm-visual-2 { width: 100%; }
+  .rm-gantt {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .rm-gantt-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: rgba(255,255,255,.4);
+  }
+  .rm-gantt-row span { width: 90px; flex-shrink: 0; text-align: right; }
+  .rm-gantt-bar {
+    height: 12px;
+    background: var(--c);
+    border-radius: 4px;
+    margin-left: var(--start);
+    width: var(--len);
+    flex-shrink: 0;
+  }
+  .rm-gantt-labels {
+    display: flex;
+    gap: 0;
+    padding-left: 98px;
+    font-size: 10px;
+    color: rgba(255,255,255,.25);
+    border-top: 1px solid rgba(255,255,255,.06);
+    padding-top: 6px;
+    margin-top: 4px;
+  }
+  .rm-gantt-labels span { flex: 1; text-align: center; }
+
+  /* Visual 3 — Growth chart */
+  .rm-visual-3 { width: 100%; }
+  .rm-growth-chart { width: 100%; }
+  .rm-growth-chart svg { width: 100%; height: auto; }
+  .rm-chart-note {
+    font-size: 10px;
+    color: rgba(255,255,255,.25);
+    text-align: center;
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+
+  /* ═══════════════════════════════
+     ADQ vs CONV WIDGET (Phase 1)
+  ═══════════════════════════════ */
+  .adq-conv-widget {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .acw-legend {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .acw-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+  .acw-tag.acq { background: rgba(44,21,148,.3); color: #a78bfa; border: 1px solid rgba(44,21,148,.5); }
+  .acw-tag.conv { background: rgba(37,211,102,.15); color: #4ade80; border: 1px solid rgba(37,211,102,.3); }
+  .acw-intro {
+    font-size: 11.5px;
+    color: rgba(255,255,255,.5);
+    line-height: 1.5;
+    margin-bottom: 2px;
+  }
+  .acw-intro strong { color: rgba(255,255,255,.85); }
+  .acw-section {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .acw-section-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.35);
+    margin-bottom: 8px;
+  }
+  .acw-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .acw-dot.acq { background: #7c3aed; }
+  .acw-dot.conv { background: #25D366; }
+  .acw-hint {
+    margin-left: auto;
+    font-size: 9px;
+    color: rgba(255,255,255,.2);
+    letter-spacing: .06em;
+  }
+  .acw-channels {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .acw-channel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,.03);
+    border-radius: 8px;
+    padding: 6px 8px;
+    transition: background .2s;
+  }
+  .acw-channel:hover { background: rgba(255,255,255,.07); }
+  .acw-ch-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: white;
+    flex-shrink: 0;
+  }
+  .acw-ch-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .acw-ch-info strong { font-size: 11.5px; color: white; font-weight: 700; }
+  .acw-ch-info span   { font-size: 10px; color: rgba(255,255,255,.35); }
+  .acw-ch-arrow { color: rgba(255,255,255,.2); font-size: 13px; }
+  .acw-ch-result {
+    font-size: 10px;
+    font-weight: 700;
+    color: #4ade80;
+    background: rgba(74,222,128,.1);
+    border: 1px solid rgba(74,222,128,.25);
+    padding: 3px 8px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .acw-bridge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px;
+  }
+  .acw-bridge-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,49,49,.4), transparent);
+  }
+  .acw-bridge-label {
+    font-size: 9px;
+    color: var(--red2);
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .acw-insight {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: rgba(255,49,49,.08);
+    border: 1px solid rgba(255,49,49,.2);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11.5px;
+    color: rgba(255,255,255,.6);
+    line-height: 1.4;
+  }
+  .acw-insight strong { color: white; }
+
+  /* ═══════════════════════════════
+     ACTIVITY TIMELINE (Phase 2)
+  ═══════════════════════════════ */
+  .act-timeline {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .act-week-header {
+    display: flex;
+    gap: 6px;
+  }
+  .act-wk {
+    flex: 1;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 7px 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.08);
+    color: rgba(255,255,255,.3);
+    cursor: pointer;
+    transition: all .2s;
+    background: rgba(255,255,255,.03);
+  }
+  .act-wk:hover { color: rgba(255,255,255,.6); background: rgba(255,255,255,.06); }
+  .act-wk.active-wk {
+    background: rgba(44,21,148,.35);
+    border-color: rgba(44,21,148,.6);
+    color: white;
+  }
+  .act-card-group {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    animation: rmFadeIn .3s ease both;
+  }
+  .act-card-group.active-group { display: flex; }
+  .act-card {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.07);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px 12px;
+    transition: background .2s;
+  }
+  .act-card:hover { background: rgba(255,255,255,.07); }
+  .act-card-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .act-card-body { display: flex; flex-direction: column; gap: 2px; }
+  .act-card-body strong { font-size: 12px; font-weight: 700; color: white; line-height: 1.3; }
+  .act-card-body span  { font-size: 11px; color: rgba(255,255,255,.45); line-height: 1.4; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-logo { height: 24px; }
+    .s1-hero { font-size: 30px; }
+    .s1-support { font-size: 15px; }
+    .s2-inner, .s3-inner, .s4-inner, .s5-inner, .s6-inner { padding: 0 20px; }
+    .s3-grid { grid-template-columns: 1fr; }
+    .s4-logos, .s5-logos { gap: 16px; }
+    .partner-card, .client-card { min-width: 140px; padding: 18px 22px; }
+  }
+
+  /* ── PIN LIST ── */
+  .map-wrap-clean {
+    padding: 8px 4px 4px;
+  }
+  .pin-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 24px;
+  }
+  .pin-row {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    cursor: default;
+    position: relative;
+  }
+  .pin-icon {
+    grid-row: 1;
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 32px;
+    height: 32px;
+    margin-top: 2px;
+  }
+  .pin-ring {
+    position: absolute;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,49,49,.25);
+    animation: pinRingPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pinRingPulse {
+    0%,100%{ transform:scale(1); opacity:.5; }
+    50%{ transform:scale(1.25); opacity:0; }
+  }
+  .pin-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 2.5px solid var(--red2);
+    box-shadow: 0 0 10px rgba(255,49,49,.4);
+    position: relative;
+    z-index: 1;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .pin-row:hover .pin-dot {
+    transform: scale(1.2);
+    box-shadow: 0 0 18px rgba(255,49,49,.65);
+  }
+  .pin-line {
+    grid-row: 2;
+    grid-column: 1;
+    width: 2px;
+    height: 28px;
+    background: linear-gradient(to bottom, rgba(255,87,87,.35), rgba(255,87,87,.08));
+    margin: 0 auto;
+  }
+  .pin-row.last .pin-line { display: none; }
+  .pin-info {
+    grid-row: 1;
+    grid-column: 2;
+    padding: 4px 0 0 14px;
+    transition: transform .2s;
+  }
+  .pin-row:hover .pin-info { transform: translateX(4px); }
+  .pin-city {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.2;
+  }
+  .pin-desc {
+    display: block;
+    font-size: 11px;
+    color: rgba(255,255,255,.45);
+    margin-top: 2px;
+    letter-spacing: .04em;
+  }
+  .pin-badge {
+    grid-row: 1;
+    grid-column: 3;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: rgba(255,49,49,.15);
+    border: 1px solid rgba(255,49,49,.3);
+    color: var(--red2);
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 3px;
+    transition: all .25s;
+  }
+  .pin-row:hover .pin-badge {
+    background: var(--red1);
+    border-color: var(--red1);
+    color: white;
+  }
+  .pin-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    background: rgba(44,21,148,.15);
+    border: 1px solid rgba(44,21,148,.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 8px;
+  }
+  .pin-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+  .pin-stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+  }
+  .pin-stat-label {
+    font-size: 10px;
+    color: rgba(255,255,255,.4);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+  .pin-stat-divider {
+    width: 1px;
+    height: 32px;
+    background: rgba(255,255,255,.1);
+    flex-shrink: 0;
+  }
+
+  /* ── PROGRESS BAR ── */
+  #progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--red1), var(--red2));
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+    z-index: 200;
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<nav>
+  <!-- Logo inline SVG styled como "HINENI" desde logotipo de we.speak — usando texto -->
+  <svg height="30" viewBox="0 0 120 30" fill="none" xmlns="http://www.w3.org/2000/svg" class="nav-logo" onclick="goTo(0)" title="Volver al inicio" style="cursor:pointer;transition:opacity .2s;" onmouseenter="this.style.opacity='.7'" onmouseleave="this.style.opacity='1'">
+    <text x="0" y="24" font-family="Open Sans, sans-serif" font-weight="800" font-size="22" fill="white" letter-spacing="-0.5">HINENI</text>
+    <circle cx="112" cy="22" r="4" fill="#ff3131"/>
+  </svg>
+  <div class="nav-dots" id="navDots"></div>
+  <div class="nav-arrows">
+    <button class="arrow-btn" id="prevBtn" onclick="navigate(-1)">&#8592;</button>
+    <button class="arrow-btn" id="nextBtn" onclick="navigate(1)">&#8594;</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 1 — CARÁTULA
+══════════════════════════════════════════ -->
+<div class="slide active" id="s1">
+  <div class="s1-bg">
+    <div class="s1-glow g1"></div>
+    <div class="s1-glow g2"></div>
+    <div class="s1-grid"></div>
+  </div>
+  <div class="s1-content">
+    <div class="s1-logo-wrap">
+      <svg height="54" viewBox="0 0 200 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="0" y="44" font-family="Open Sans, sans-serif" font-weight="800" font-size="40" fill="white" letter-spacing="-1">HINENI</text>
+        <circle cx="188" cy="40" r="7" fill="#ff3131"/>
+      </svg>
+    </div>
+    <span class="s1-eyebrow">LatAm · Hospitality · Intelligence</span>
+    <h1 class="s1-hero">Aumentamos <span>+30%</span><br>el revenue por <span>reserva directa</span></h1>
+    <p class="s1-support">Sin depender de OTAs. Sin pagar comisiones de +25%.</p>
+    <p class="s1-sub">Sistema de Inteligencia Comercial · Marketing Digital · Revenue Management</p>
+    <div class="s1-proof-row">
+      <div class="s1-proof-item">
+        <strong>−22%</strong><span>costo de adquisición</span>
+      </div>
+      <div class="s1-proof-divider"></div>
+      <div class="s1-proof-item">
+        <strong>+15%</strong><span>ADR canal directo</span>
+      </div>
+      <div class="s1-proof-divider"></div>
+      <div class="s1-proof-item">
+        <strong>3 meses</strong><span>primer impacto medible</span>
+      </div>
+    </div>
+    <button class="s1-cta" onclick="navigate(1)">Ver cómo lo logramos &nbsp;→</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 2 — PRESENTACIÓN
+══════════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="s2-inner">
+    <span class="section-label">Quiénes somos</span>
+    <h2 class="s2-headline">Inteligencia comercial<br>que impulsa el crecimiento hotelero</h2>
+    <p class="s2-body">
+      <strong>Hineni</strong> es una firma de inteligencia comercial para hospitality en LatAm que <strong>diseña y opera el crecimiento</strong> de hoteles y propiedades a través de la integración de <strong>marketing, revenue y analítica</strong>.<br><br>
+      Ayudamos a hoteles, casas de campo y propiedades independientes a <strong>estructurar y escalar su operación comercial</strong>. Integramos adquisición digital, pricing, revenue management y analítica en un solo sistema, permitiendo tomar <strong>decisiones basadas en datos</strong> y convertir demanda en <strong>ingresos sostenibles</strong>.
+    </p>
+    <div class="s2-pills">
+      <span class="pill">Marketing Digital</span>
+      <span class="pill red">Revenue Management</span>
+      <span class="pill">Analítica Avanzada</span>
+      <span class="pill outline">Propiedades Independientes</span>
+      <span class="pill outline">LatAm Focus</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 3 — ROADMAP DE TRABAJO
+══════════════════════════════════════════ -->
+<div class="slide" id="s3rm">
+  <div class="s3rm-bg">
+    <div class="s3rm-glow g1"></div>
+    <div class="s3rm-glow g2"></div>
+  </div>
+  <div class="s3rm-inner">
+
+    <div class="s3rm-header">
+      <span class="section-label" style="color:var(--red2)">Ruta de trabajo</span>
+      <h2 class="s3rm-headline">Así operamos el crecimiento<br>de tu propiedad</h2>
+      <p class="s3rm-subline">Cada etapa está diseñada para convertir el diagnóstico en acción medible.</p>
+    </div>
+
+    <!-- PHASE TABS -->
+    <div class="rm-tabs" id="rmTabs">
+      <button class="rm-tab active" data-phase="0" onclick="selectPhase(0)">
+        <span class="rm-tab-num">01</span>
+        <span class="rm-tab-label">Diagnóstico<br>de Negocio</span>
+      </button>
+      <div class="rm-tab-connector"></div>
+      <button class="rm-tab" data-phase="1" onclick="selectPhase(1)">
+        <span class="rm-tab-num">02</span>
+        <span class="rm-tab-label">Auditoría<br>Digital</span>
+      </button>
+      <div class="rm-tab-connector"></div>
+      <button class="rm-tab" data-phase="2" onclick="selectPhase(2)">
+        <span class="rm-tab-num">03</span>
+        <span class="rm-tab-label">Activación<br>Comercial</span>
+      </button>
+      <div class="rm-tab-connector"></div>
+      <button class="rm-tab" data-phase="3" onclick="selectPhase(3)">
+        <span class="rm-tab-num">04</span>
+        <span class="rm-tab-label">Crecimiento<br>Sostenido</span>
+      </button>
+    </div>
+
+    <!-- PHASE PANELS -->
+    <div class="rm-panels">
+
+      <!-- PHASE 0: Diagnóstico -->
+      <div class="rm-panel active" id="rm-panel-0">
+        <div class="rm-panel-left">
+          <div class="rm-phase-badge">Fase 01 · Semana 1–2</div>
+          <h3 class="rm-panel-title">Analizamos el negocio</h3>
+          <p class="rm-panel-desc">Construimos la radiografía financiera y operativa de tu propiedad. Sin datos reales, no hay estrategia real.</p>
+          <div class="rm-kpis">
+            <div class="rm-kpi"><span class="rm-kpi-icon">🏨</span><span>Valor del destino y posicionamiento</span></div>
+            <div class="rm-kpi"><span class="rm-kpi-icon">📊</span><span>RevPAR · ADR · Ocupación</span></div>
+            <div class="rm-kpi"><span class="rm-kpi-icon">🔀</span><span>Mix de distribución actual</span></div>
+            <div class="rm-kpi"><span class="rm-kpi-icon">📍</span><span>Canales de adquisición y conversión</span></div>
+          </div>
+          <div class="rm-output">
+            <span class="rm-output-label">Entregable</span>
+            <span>Tablero base de métricas + Benchmark competitivo</span>
+          </div>
+        </div>
+        <div class="rm-panel-right">
+          <div class="rm-visual rm-visual-0">
+            <div class="rm-metric-card"><div class="rm-metric-bar" style="--w:78%"></div><span>RevPAR</span><strong>78%</strong></div>
+            <div class="rm-metric-card"><div class="rm-metric-bar" style="--w:62%"></div><span>Ocupación</span><strong>62%</strong></div>
+            <div class="rm-metric-card"><div class="rm-metric-bar" style="--w:85%"></div><span>ADR</span><strong>S/.385</strong></div>
+            <div class="rm-mix-donut">
+              <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="14"/>
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#ff3131" stroke-width="14"
+                  stroke-dasharray="113 75" stroke-dashoffset="23" stroke-linecap="round"/>
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#2c1594" stroke-width="14"
+                  stroke-dasharray="57 131" stroke-dashoffset="-90" stroke-linecap="round"/>
+                <text x="40" y="44" text-anchor="middle" fill="white" font-size="10" font-weight="800" font-family="Open Sans">Mix</text>
+              </svg>
+              <div class="rm-donut-legend">
+                <span><i style="background:#ff3131"></i>OTAs 60%</span>
+                <span><i style="background:#2c1594"></i>Directo 40%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 1: Auditoría Digital -->
+      <div class="rm-panel" id="rm-panel-1">
+        <div class="rm-panel-left">
+          <div class="rm-phase-badge">Fase 02 · Semana 2–3</div>
+          <h3 class="rm-panel-title">Auditamos el ecosistema digital</h3>
+          <p class="rm-panel-desc">Evaluamos cada punto de contacto digital: donde pierdes tráfico, donde pierdes conversiones.</p>
+          <div class="rm-two-cols">
+            <div class="rm-col-block">
+              <div class="rm-col-label"><span class="dot-accent"></span>Adquisición</div>
+              <div class="rm-kpi sm"><span>Redes sociales: alcance e interacción</span></div>
+              <div class="rm-kpi sm"><span>Website: UX/UI y velocidad</span></div>
+              <div class="rm-kpi sm"><span>Paid Media: estructura de campañas</span></div>
+              <div class="rm-kpi sm"><span>UGC y tráfico orgánico</span></div>
+            </div>
+            <div class="rm-col-block">
+              <div class="rm-col-label"><span class="dot-accent red"></span>Conversión</div>
+              <div class="rm-kpi sm"><span>WhatsApp Business API</span></div>
+              <div class="rm-kpi sm"><span>Agente conversacional</span></div>
+              <div class="rm-kpi sm"><span>Canal B2B y agencias</span></div>
+              <div class="rm-kpi sm"><span>Tiempo de respuesta y cierre</span></div>
+            </div>
+          </div>
+          <div class="rm-output">
+            <span class="rm-output-label">Entregable</span>
+            <span>Auditoría digital completa + Mapa de fricción</span>
+          </div>
+        </div>
+        <div class="rm-panel-right" style="padding:18px;align-self:stretch;overflow:hidden;">
+          <div class="adq-conv-widget">
+            <div class="acw-legend">
+              <span class="acw-tag acq">📡 Adquisición</span>
+              <span class="acw-tag conv">💬 Conversión</span>
+            </div>
+            <p class="acw-intro">No es lo mismo atraer que convertir. Hineni opera <strong>ambos lados</strong>.</p>
+            <div class="acw-section">
+              <div class="acw-section-label"><span class="acw-dot acq"></span>Canales de Adquisición<span class="acw-hint">Capturamos demanda</span></div>
+              <div class="acw-channels">
+                <div class="acw-channel"><div class="acw-ch-icon" style="background:linear-gradient(135deg,#0668E1,#00C2FF)">M</div><div class="acw-ch-info"><strong>Meta Ads</strong><span>Feed, Stories, Reels</span></div><div class="acw-ch-arrow">→</div></div>
+                <div class="acw-channel"><div class="acw-ch-icon" style="background:linear-gradient(135deg,#EA4335,#FBBC04)">G</div><div class="acw-ch-info"><strong>Google Ads</strong><span>Search + Display</span></div><div class="acw-ch-arrow">→</div></div>
+                <div class="acw-channel"><div class="acw-ch-icon" style="background:rgba(255,255,255,.1)">🌐</div><div class="acw-ch-info"><strong>Orgánico / UGC</strong><span>SEO + contenido</span></div><div class="acw-ch-arrow">→</div></div>
+              </div>
+            </div>
+            <div class="acw-bridge"><div class="acw-bridge-line"></div><div class="acw-bridge-label">Hineni conecta adquisición con conversión directa</div><div class="acw-bridge-line"></div></div>
+            <div class="acw-section">
+              <div class="acw-section-label"><span class="acw-dot conv"></span>Canales de Conversión<span class="acw-hint">Cerramos la reserva</span></div>
+              <div class="acw-channels">
+                <div class="acw-channel"><div class="acw-ch-icon" style="background:linear-gradient(135deg,#25D366,#128C7E)">W</div><div class="acw-ch-info"><strong>WhatsApp API</strong><span>Agente conversacional</span></div><div class="acw-ch-result">✓ Reserva</div></div>
+                <div class="acw-channel"><div class="acw-ch-icon" style="background:linear-gradient(135deg,#2c1594,#4a2fd0)">🖥</div><div class="acw-ch-info"><strong>Website directo</strong><span>Motor de reservas</span></div><div class="acw-ch-result">✓ Reserva</div></div>
+              </div>
+            </div>
+            <div class="acw-insight"><span>💡</span><span>El engagement no paga habitaciones. <strong>La conversión sí.</strong></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 2: Activación Comercial -->
+      <div class="rm-panel" id="rm-panel-2">
+        <div class="rm-panel-left">
+          <div class="rm-phase-badge">Fase 03 · Mes 1</div>
+          <h3 class="rm-panel-title">Activamos la estrategia comercial</h3>
+          <p class="rm-panel-desc">Asesoría inicial de negocio, definición de la estrategia y primeras acciones sobre los canales de conversión directa.</p>
+          <div class="rm-timeline-mini">
+            <div class="rm-tm-item">
+              <div class="rm-tm-dot"></div>
+              <div class="rm-tm-content"><strong>Radiografía comercial</strong><span>Número base + baseline de métricas acordadas</span></div>
+            </div>
+            <div class="rm-tm-item">
+              <div class="rm-tm-dot"></div>
+              <div class="rm-tm-content"><strong>Estrategia Marketing Digital & Growth</strong><span>Pilares, cronograma editorial, pauta digital</span></div>
+            </div>
+            <div class="rm-tm-item">
+              <div class="rm-tm-dot"></div>
+              <div class="rm-tm-content"><strong>Primeras acciones prioritarias</strong><span>WhatsApp Business API + optimización de website</span></div>
+            </div>
+          </div>
+          <div class="rm-output">
+            <span class="rm-output-label">Entregable</span>
+            <span>Plan estratégico 90 días + canales de conversión activos</span>
+          </div>
+        </div>
+        <div class="rm-panel-right" style="padding:18px;align-self:stretch;">
+          <div class="act-timeline">
+            <div class="act-week-header">
+              <span class="act-wk active-wk" onclick="selectWeek(1)">Semana 1</span>
+              <span class="act-wk" onclick="selectWeek(2)">Semana 2</span>
+              <span class="act-wk" onclick="selectWeek(3)">Semana 3</span>
+              <span class="act-wk" onclick="selectWeek(4)">Semana 4</span>
+            </div>
+            <div class="act-cards" id="actCards">
+              <!-- Week 1 -->
+              <div class="act-card-group active-group" data-week="1">
+                <div class="act-card" style="--accent:#2c1594">
+                  <div class="act-card-icon">🔍</div>
+                  <div class="act-card-body"><strong>Radiografía comercial</strong><span>Baseline de métricas + número base acordado</span></div>
+                </div>
+                <div class="act-card" style="--accent:#4a2fd0">
+                  <div class="act-card-icon">📋</div>
+                  <div class="act-card-body"><strong>Estrategia Marketing Digital & Growth</strong><span>Pilares, cronograma editorial, estructura de pauta</span></div>
+                </div>
+              </div>
+              <!-- Week 2 -->
+              <div class="act-card-group" data-week="2">
+                <div class="act-card" style="--accent:#25D366">
+                  <div class="act-card-icon">💬</div>
+                  <div class="act-card-body"><strong>Activación WhatsApp Business API</strong><span>Configuración, flujos automáticos y agente conversacional</span></div>
+                </div>
+                <div class="act-card" style="--accent:#ff5757">
+                  <div class="act-card-icon">🖥</div>
+                  <div class="act-card-body"><strong>Optimización Website</strong><span>UX/UI + motor de reservas + velocidad de carga</span></div>
+                </div>
+              </div>
+              <!-- Week 3 -->
+              <div class="act-card-group" data-week="3">
+                <div class="act-card" style="--accent:#0668E1">
+                  <div class="act-card-icon">📡</div>
+                  <div class="act-card-body"><strong>Lanzamiento Meta Ads</strong><span>Campañas de adquisición: alcance, consideración y retargeting</span></div>
+                </div>
+                <div class="act-card" style="--accent:#EA4335">
+                  <div class="act-card-icon">🔎</div>
+                  <div class="act-card-body"><strong>Lanzamiento Google Ads</strong><span>Search + Display orientado a intención de reserva</span></div>
+                </div>
+              </div>
+              <!-- Week 4 -->
+              <div class="act-card-group" data-week="4">
+                <div class="act-card" style="--accent:#ff3131">
+                  <div class="act-card-icon">📊</div>
+                  <div class="act-card-body"><strong>Primer reporte de resultados</strong><span>Revisión de métricas base vs. resultados semana 1–3</span></div>
+                </div>
+                <div class="act-card" style="--accent:#2c1594">
+                  <div class="act-card-icon">⚙️</div>
+                  <div class="act-card-body"><strong>Optimización y ajuste</strong><span>Redistribución de presupuesto según performance real</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 3: Crecimiento -->
+      <div class="rm-panel" id="rm-panel-3">
+        <div class="rm-panel-left">
+          <div class="rm-phase-badge">Fase 04 · Mes 2–3+</div>
+          <h3 class="rm-panel-title">Escalamos las reservas directas</h3>
+          <p class="rm-panel-desc">El sistema opera en plena velocidad. Optimizamos, medimos y escalamos cada palanca de crecimiento con base en data real.</p>
+          <div class="rm-kpis">
+            <div class="rm-kpi green"><span class="rm-kpi-icon">📈</span><span>Incremento de reservas directas medible</span></div>
+            <div class="rm-kpi green"><span class="rm-kpi-icon">💰</span><span>Reducción de comisión a OTAs</span></div>
+            <div class="rm-kpi green"><span class="rm-kpi-icon">🎯</span><span>Optimización continua de campañas</span></div>
+            <div class="rm-kpi green"><span class="rm-kpi-icon">🔄</span><span>Reporte mensual de resultados</span></div>
+          </div>
+          <div class="rm-output success">
+            <span class="rm-output-label">Resultado esperado</span>
+            <span>Hasta +35% en revenue por reserva directa en 90 días</span>
+          </div>
+        </div>
+        <div class="rm-panel-right">
+          <div class="rm-visual rm-visual-3">
+            <div class="rm-growth-chart">
+              <svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="gGrow" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff3131" stop-opacity=".4"/>
+                    <stop offset="100%" stop-color="#ff3131" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <!-- Grid lines -->
+                <line x1="20" y1="20" x2="20" y2="120" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+                <line x1="20" y1="120" x2="230" y2="120" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+                <line x1="20" y1="90" x2="230" y2="90" stroke="rgba(255,255,255,.05)" stroke-width="1" stroke-dasharray="4,4"/>
+                <line x1="20" y1="60" x2="230" y2="60" stroke="rgba(255,255,255,.05)" stroke-width="1" stroke-dasharray="4,4"/>
+                <line x1="20" y1="30" x2="230" y2="30" stroke="rgba(255,255,255,.05)" stroke-width="1" stroke-dasharray="4,4"/>
+                <!-- Area fill -->
+                <path d="M30,115 C60,112 80,105 110,95 C140,85 160,68 190,52 C210,40 220,32 225,28 L225,120 L30,120Z"
+                  fill="url(#gGrow)"/>
+                <!-- Line -->
+                <path d="M30,115 C60,112 80,105 110,95 C140,85 160,68 190,52 C210,40 220,32 225,28"
+                  fill="none" stroke="#ff3131" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Dots -->
+                <circle cx="30" cy="115" r="4" fill="#ff3131"/>
+                <circle cx="110" cy="95" r="4" fill="#ff3131"/>
+                <circle cx="190" cy="52" r="4" fill="#ff3131"/>
+                <circle cx="225" cy="28" r="5" fill="#ff3131" stroke="rgba(255,255,255,.3)" stroke-width="2"/>
+                <!-- Labels -->
+                <text x="28" y="133" fill="rgba(255,255,255,.35)" font-size="8" font-family="Open Sans" text-anchor="middle">Inicio</text>
+                <text x="110" y="133" fill="rgba(255,255,255,.35)" font-size="8" font-family="Open Sans" text-anchor="middle">Mes 1</text>
+                <text x="190" y="133" fill="rgba(255,255,255,.35)" font-size="8" font-family="Open Sans" text-anchor="middle">Mes 2</text>
+                <text x="225" y="133" fill="rgba(255,255,255,.35)" font-size="8" font-family="Open Sans" text-anchor="middle">Mes 3</text>
+                <!-- Badge +35% -->
+                <rect x="192" y="13" width="44" height="20" rx="10" fill="#ff3131"/>
+                <text x="214" y="27" fill="white" font-size="9" font-weight="800" font-family="Open Sans" text-anchor="middle">+35%</text>
+              </svg>
+              <p class="rm-chart-note">Revenue por reserva directa · Proyección 90 días</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end rm-panels -->
+
+  </div><!-- end s3rm-inner -->
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 4 — CÓMO TRABAJAMOS
+══════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="s3-inner">
+    <div class="s3-intro">
+      <span class="section-label" style="color:var(--red2)">¿Cómo trabajamos?</span>
+      <h2 style="font-size:clamp(22px,3vw,36px);font-weight:800;color:white;margin-bottom:8px;">Un sistema completo. Todo conectado.</h2>
+      <p>Cada canal y acción está diseñada para funcionar como parte de un sistema coherente, cuyo objetivo es convertir el interés de un viajero en una reserva confirmada.</p>
+    </div>
+
+    <!-- ACCORDION -->
+    <div class="s3-accordion">
+
+      <!-- 01 -->
+      <div class="s3-acc-item" id="s3-acc-1">
+        <button class="s3-acc-btn" onclick="toggleS3('s3-acc-1')" aria-expanded="false">
+          <div class="s3-acc-num">01</div>
+          <div class="s3-acc-title">Asesoría comercial mensual
+            <span>Revenue Management · Pricing estratégico</span>
+          </div>
+          <div class="s3-acc-chevron-wrap">
+            <div class="s3-acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="s3-acc-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="s3-acc-body">
+          <div class="s3-acc-body-inner">
+            <div class="s3-acc-content">
+              <div class="s3-acc-detail">
+                <ul>
+                  <li>Diagnóstico mensual de ADR, ocupación, RevPAR y canal mix (OTAs y directo)</li>
+                  <li>Identificación de brechas de pricing y oportunidades de demanda</li>
+                  <li>Recomendaciones accionables: ajustes tarifarios semanales</li>
+                  <li>Estrategias por tipo de habitación y segmento: corporativo, leisure y last minute</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="s3-acc-item" id="s3-acc-2">
+        <button class="s3-acc-btn" onclick="toggleS3('s3-acc-2')" aria-expanded="false">
+          <div class="s3-acc-num">02</div>
+          <div class="s3-acc-title">Planificación mensual de estrategia de Marketing Digital
+            <span>Plan de acción · Ajustes continuos · Acompañamiento</span>
+          </div>
+          <div class="s3-acc-chevron-wrap">
+            <div class="s3-acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="s3-acc-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="s3-acc-body">
+          <div class="s3-acc-body-inner">
+            <div class="s3-acc-content">
+              <div class="s3-acc-detail">
+                <p>Entregable mensual con ajustes continuos y acompañamiento constante, alineado a los objetivos comerciales de la propiedad.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="s3-acc-item" id="s3-acc-3">
+        <button class="s3-acc-btn" onclick="toggleS3('s3-acc-3')" aria-expanded="false">
+          <div class="s3-acc-num">03</div>
+          <div class="s3-acc-title">Producción y edición de 4 reels mensuales
+            <span>Incluye desplazamientos · Formato 9:16</span>
+          </div>
+          <div class="s3-acc-chevron-wrap">
+            <div class="s3-acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="s3-acc-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="s3-acc-body">
+          <div class="s3-acc-body-inner">
+            <div class="s3-acc-content">
+              <div class="s3-acc-detail">
+                <p>4 piezas audiovisuales en formato 9:16 para Meta, TikTok y Google. El servicio incluye:</p>
+                <ul>
+                  <li>Estrategia de contenido orientada a conversión</li>
+                  <li>Guionización de cada pieza</li>
+                  <li>Traslado y logística de producción en la propiedad</li>
+                  <li>Edición profesional con optimización por plataforma</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="s3-acc-item" id="s3-acc-4">
+        <button class="s3-acc-btn" onclick="toggleS3('s3-acc-4')" aria-expanded="false">
+          <div class="s3-acc-num">04</div>
+          <div class="s3-acc-title">Configuración y lanzamiento de campañas en Meta Ads + TikTok Ads
+            <span>Gestión integral de campañas pagadas</span>
+          </div>
+          <div class="s3-acc-chevron-wrap">
+            <div class="s3-acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="s3-acc-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="s3-acc-body">
+          <div class="s3-acc-body-inner">
+            <div class="s3-acc-content">
+              <div class="s3-acc-detail">
+                <p>Configuración, lanzamiento y optimización de campañas digitales en Meta Ads (Facebook e Instagram) y TikTok Ads, con inversión publicitaria gestionada directamente por el cliente a través de las plataformas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="s3-acc-item" id="s3-acc-5">
+        <button class="s3-acc-btn" onclick="toggleS3('s3-acc-5')" aria-expanded="false">
+          <div class="s3-acc-num">05</div>
+          <div class="s3-acc-title">Configuración y lanzamiento de campañas en Google Ads
+            <span>Search · Display · Performance Max</span>
+          </div>
+          <div class="s3-acc-chevron-wrap">
+            <div class="s3-acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="s3-acc-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="s3-acc-body">
+          <div class="s3-acc-body-inner">
+            <div class="s3-acc-content">
+              <div class="s3-acc-detail">
+                <p>Configuración, lanzamiento y optimización de campañas en Google Ads orientadas a captura de demanda directa y reservas. Incluye formatos Search, Display y video.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 06 -->
+      <div class="s3-acc-item" id="s3-acc-6">
+        <button class="s3-acc-btn" onclick="toggleS3('s3-acc-6')" aria-expanded="false">
+          <div class="s3-acc-num">06</div>
+          <div class="s3-acc-title">Publicación orgánica en Meta y TikTok
+            <span>4 reels mensuales · Calendario editorial</span>
+          </div>
+          <div class="s3-acc-chevron-wrap">
+            <div class="s3-acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="s3-acc-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="s3-acc-body">
+          <div class="s3-acc-body-inner">
+            <div class="s3-acc-content">
+              <div class="s3-acc-detail">
+                <p>Publicación de los 4 reels mensuales en Meta y/o TikTok conforme al calendario de contenido establecido, con copy optimizado por plataforma y gestión de hashtags y etiquetas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 07 -->
+      <div class="s3-acc-item" id="s3-acc-7">
+        <button class="s3-acc-btn" onclick="toggleS3('s3-acc-7')" aria-expanded="false">
+          <div class="s3-acc-num">07</div>
+          <div class="s3-acc-title">Analítica digital y reporte mensual
+            <span>KPIs semanales · Reunión de revisión mensual</span>
+          </div>
+          <div class="s3-acc-chevron-wrap">
+            <div class="s3-acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="s3-acc-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="s3-acc-body">
+          <div class="s3-acc-body-inner">
+            <div class="s3-acc-content">
+              <div class="s3-acc-detail">
+                <ul>
+                  <li>Reporte semanal de métricas clave de campañas y canales orgánicos</li>
+                  <li>Reunión mensual para revisar analítica comercial y resultados de acciones de marketing</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /s3-accordion -->
+
+    <div class="s3-transversal">
+      <h3>⟳ &nbsp;Lo Transversal</h3>
+      <p><strong style="color:rgba(255,255,255,.8)">Asesoría Comercial:</strong> posicionamiento, pricing, mix de canales y oportunidades de crecimiento. &nbsp;|&nbsp; <strong style="color:rgba(255,255,255,.8)">Reputación Online</strong> en Google y TripAdvisor para generar insights accionables y recomendaciones concretas que mejoren la percepción y el score de la propiedad.</p>
+    </div>
+
+    <div class="s3-adicionales">
+      <h3>+ Servicios Adicionales por Demanda</h3>
+      <p>Complementa tu plan con servicios especializados que puedes contratar de forma puntual o recurrente. Cada uno responde a una necesidad específica de la operación comercial del hotel.</p>
+      <div class="s3-tags">
+        <span class="s3-tag">YouTube Ads</span>
+        <span class="s3-tag">Agente Conversacional (WhatsApp API)</span>
+        <span class="s3-tag">PMS + Motor de Reserva + Channel Manager</span>
+      </div>
+      <p class="s3-note">* El pago de las campañas publicitarias es independiente del pago del servicio a Hineni.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 4 — ALIADOS
+══════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="s4-inner">
+    <span class="section-label" style="justify-content:center;">Aliados estratégicos</span>
+    <h2 class="s4-headline">Tecnología de clase mundial</h2>
+    <p class="s4-sub">Trabajamos con plataformas líderes del ecosistema hospitality para garantizar la mejor infraestructura tecnológica para tu propiedad.</p>
+    <div class="s4-logos">
+      <div class="partner-card">
+        <img src="data:image/jpeg;base64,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" alt="we.speak" style="max-height:72px;max-width:180px;width:180px;">
+      </div>
+      <div class="partner-card">
+        <img src="data:image/png;base64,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" alt="Cloudbeds">
+      </div>
+      <div class="partner-card">
+        <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgFBgcGBQgHBgcJCAgJDBMMDAsLDBgREg4THBgdHRsYGxofIywlHyEqIRobJjQnKi4vMTIxHiU2OjYwOiwwMTD/2wBDAQgJCQwKDBcMDBcwIBsgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDD/wAARCABDALQDASIAAhEBAxEB/8QAGwABAAIDAQEAAAAAAAAAAAAAAAIGAQUHBAP/xAA2EAABAwQBAwIDBQcFAQAAAAABAAIEAwUGESEHEjETQSJRYRQWcYGRCBUjMkOhsRc2QmJy4f/EABcBAQEBAQAAAAAAAAAAAAAAAAABAgP/xAAbEQEBAQADAQEAAAAAAAAAAAAAARECITESQf/aAAwDAQACEQMRAD8A7+iIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAhKLXX+8QrDaZN0uVT0osdoc9/4nQH47I/VBsNjekDgTpcoo9YKt4LhiWK3S7hjuw1CRTYDrf1+a3GL3jPrnfqAvtjg2q1nuLx6pfXJ7TrXOhzrfCvzRf8AabCi0/CPcrn186kSPvNIsGK2Gte50XiuRWFKnTPyJUkt8HQ+4ex8pv6KgY11FqS8iZjuS2atZLtVb3UWOqB7Krf+ruN+D+i9mMXrJpWVXyPfLVTiWiGT9lkN/qDfB3vn4dFXBdNptarHshtWRQ3SrPLZLotcWFzDvkey2ex9f0WRnuHum1qcsvIx7Hbhd3UTXbComsaYOi7SrXTHqNFzv7axkJ8KtFLXGm6p394PuPotZ+i97CAg+FUOpecR8GtFGZXjOlvr1fSp0Wv7SfcrQ1c9yC+YBHyHD7GK8mtLNH7PUcHnsaSCfI9wmX0dO2i8turVakGhUl0xSruY01GA77XEchegPafBB/NQSWN8rHcCdD/CoVTMrh/rCzFWU4xgGGJBf2n1O7R43+SC/wC02oNIHH6fVZa4Obtp2PogkiiHt9jvXnXspbQEREA+Fz7r9o9KruCO7mh7b1/GYugqp9VGWmpg89mQvkNtu6RrfZtl51UaQBr6gLXG5Yikfsyf7Qu+3bP7wJ1sj+kzhVDpVOmSuuNVkqZIrMbWmhrH1SWgAuA0FYcLy2Bj0GvbsCw2/TKdar6pfXGmuJAG9n8F8+kmA5HCz+rkt4gi3UN13im+oHOcam/GvGtrpbOyO4jgc6B8H6+VyC447lmFZrdMixWBSvEC5nvrRS7tqNO+dbXXw3Y44/z9FyejdMwwbI7iLxEueSWOS8vj1449V9Ab4b2/L2XLgr0WPNscyXKocLJcffa8hj8RftlIFw/8O/VYwzIbtc+oOdWyfNqVoUAERqJAApDZHGgD4WouMe6dSM7sU+NYptnt9mqirVlTGek+ppwcGgHnXGvzK2mB2a5RupmdypMGtRjztiPVe3TanJ8H3W+hX+gUG7myuulG/Oi2qJMqmvBFFpFXTR/y1sf/ABfbHchumfVp1zk5q7GobavpQYlB1NrjrfxP2OV9OjkifYmSsMu+P3Rj5Mqq58v09UGMLdb7j+H91r8csETBTNteW4Sb7QFQviT49vEr1G+zSdEt/NNiR7omXz8h6U5lb7xIozJ9qovpGTSI1XZzp3HHstJhI+6c/BskZtkS8RzAmO9u4n4Cfz0rbQtFyldM8od91Idlqzo76cSHDo9lR7NfCXge6fdGbdugkO1VY1ajdIdIV6DXDT2VWOJ/uN/qkszFeLOAzL+pEuJ3epAxm21a9Qe3rObwPr7LQWy+3PHf2dLbPsst8SSbi5hqNAJINR5I/DhXLpzjdyg9OrzMu0eo69XenWqVA4fxD8OmjXz4VQmY1e3fs8wLU21yvt7Ll6hj9h7+3ued6+XK1szBZMjyHKh1NsVjs92Edk620y8VKbXMDyHbqa1snjwsTJuSYP1HsVvm5DJvVuvfcxzJDGtLHBwB0B4HI0vTKs9zf1mxu5fYK4h0La2nUrFvwscA7YJ+fK+3VO0XK4dQcKlQYNevHh1ahr1abdhgLmefl4WetR44lxyDqBnt4t9uvlex2eyu9EGI1pqVKnjZJB9wVqrd+87d19Db9KEqrEtbu2QGBpq0gNhzgON/zA/gthbW3Tpx1BvtepaJ9ws14f61KtCpGsWP2TogcjyQvnAt99vfWY3i6WeVCt8m3Oj0y9n8tMt0A7nQdskkey1MlHwx6/3XPKk66yc2+7UNtZ1KFEo1KbHEDwXd3JB4/RSg9QL5M6Z5P605pu1hd6QnUAD6o7tB/wAuePC8OO2OHg5m2nL8H/fLBVc+HPoW8Si9h4DCe0ke2vzW4k2W5zuluRluJQ7PIngMjQ4NBrKz6YcNd4Hus3FevELZ1EvkSy32rmNBkOq2lVqRREaDUYHfEC4DyQP7rrIGhpVzprGkQsDssaZSdRr0orWvpvGi0/IhWRYtBERQFCrSZWYWVWtew62CNhTRBAM0Nb49tcaWe1SRBjWvCx26PGuTypIgiWb+RHyQM+bipIgh2HXB8eOSs9n1PPupIggKevBP1O+SgYfnypogj287GvxWOzzz5+qmiCHYeefJWS073vSkiCHpjWvA14CyG637g/VSRBHt417e2lgs2d++uPZTRBgDQWURAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQf//Z" alt="SiteMinder">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 5 — CLIENTES
+══════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="s5-inner">
+    <div class="s5-header">
+      <span class="section-label" style="justify-content:center;color:var(--red2);">Propiedades que confían en nosotros</span>
+      <h2 class="s5-headline">Nuestros Clientes</h2>
+      <p class="s5-sub">Hoteles, casas de campo y propiedades independientes en Perú que ya escalan su operación comercial con Hineni.</p>
+    </div>
+
+    <div class="s5-layout">
+
+      <!-- PRESENCE PANEL -->
+      <div class="s5-map-panel">
+        <div class="s5-map-title">Presencia en el territorio</div>
+        <div class="map-wrap-clean" id="mapWrap" style="position:relative;">
+          <div class="map-tooltip" id="mapTooltip"></div>
+
+          <div class="pin-list">
+
+            <div class="pin-row" data-city="Lima"
+                 data-clients="Antara Hotel · Los Tambos Boutique · Los Tambos Colonial"
+                 onmouseenter="showTooltip(event,this)" onmouseleave="hideTooltip()">
+              <div class="pin-icon">
+                <div class="pin-ring"></div>
+                <div class="pin-dot"></div>
+              </div>
+              <div class="pin-line"></div>
+              <div class="pin-info">
+                <span class="pin-city">Lima</span>
+                <span class="pin-desc">Miraflores · 3 propiedades</span>
+              </div>
+              <div class="pin-badge">3</div>
+            </div>
+
+            <div class="pin-row" data-city="Cañete"
+                 data-clients="Jalara Lunahuaná Hotel"
+                 onmouseenter="showTooltip(event,this)" onmouseleave="hideTooltip()">
+              <div class="pin-icon">
+                <div class="pin-ring" style="animation-delay:.5s"></div>
+                <div class="pin-dot"></div>
+              </div>
+              <div class="pin-line"></div>
+              <div class="pin-info">
+                <span class="pin-city">Cañete</span>
+                <span class="pin-desc">Lunahuaná · 1 propiedad</span>
+              </div>
+              <div class="pin-badge">1</div>
+            </div>
+
+            <div class="pin-row" data-city="Ica"
+                 data-clients="Stancia"
+                 onmouseenter="showTooltip(event,this)" onmouseleave="hideTooltip()">
+              <div class="pin-icon">
+                <div class="pin-ring" style="animation-delay:1s"></div>
+                <div class="pin-dot"></div>
+              </div>
+              <div class="pin-line"></div>
+              <div class="pin-info">
+                <span class="pin-city">Ica</span>
+                <span class="pin-desc">1 propiedad</span>
+              </div>
+              <div class="pin-badge">1</div>
+            </div>
+
+            <div class="pin-row last" data-city="Arequipa"
+                 data-clients="Montesierpe Casa Hacienda"
+                 onmouseenter="showTooltip(event,this)" onmouseleave="hideTooltip()">
+              <div class="pin-icon">
+                <div class="pin-ring" style="animation-delay:1.5s"></div>
+                <div class="pin-dot"></div>
+              </div>
+              <div class="pin-info">
+                <span class="pin-city">Arequipa</span>
+                <span class="pin-desc">1 propiedad</span>
+              </div>
+              <div class="pin-badge">1</div>
+            </div>
+
+          </div>
+
+          <div class="pin-summary">
+            <div class="pin-stat">
+              <span class="pin-stat-num">4</span>
+              <span class="pin-stat-label">ciudades</span>
+            </div>
+            <div class="pin-stat-divider"></div>
+            <div class="pin-stat">
+              <span class="pin-stat-num">6</span>
+              <span class="pin-stat-label">propiedades</span>
+            </div>
+            <div class="pin-stat-divider"></div>
+            <div class="pin-stat">
+              <span class="pin-stat-num">Perú</span>
+              <span class="pin-stat-label">mercado activo</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+            <!-- CLIENTS GRID -->
+      <div class="s5-clients-panel">
+        <div class="s5-clients-title">Portafolio de propiedades</div>
+        <div class="s5-logos">
+
+          <div class="client-card">
+            <img src="612138711_1407844957703710_5390059621377371731_n__1_.jpg" alt="Antara Hotel"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span style="display:none;font-size:13px;font-weight:800;color:rgba(255,255,255,.8);letter-spacing:.05em;">ANTARA</span>
+            <span class="client-location">Lima · Miraflores</span>
+          </div>
+
+          <div class="client-card">
+            <img src="Captura_de_pantalla_2026-04-21_a_la_s__15_32_52.png" alt="Jalara Lunahuaná Hotel"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span style="display:none;font-size:13px;font-weight:800;color:rgba(255,255,255,.8);">JALARA</span>
+            <span class="client-location">Cañete · Lunahuaná</span>
+          </div>
+
+          <div class="client-card">
+            <img src="Disen_o_sin_ti_tulo__3___1___1_.png" alt="Stancia"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span style="display:none;font-size:13px;font-weight:800;color:rgba(255,255,255,.8);">STANCIA</span>
+            <span class="client-location">Ica</span>
+          </div>
+
+          <div class="client-card">
+            <img src="328036272_905930533921687_7971468186005619524_n__1_.jpg" alt="Los Tambos Colonial"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span style="display:none;font-size:11px;font-weight:800;color:rgba(255,255,255,.8);">LOS TAMBOS COLONIAL</span>
+            <span class="client-location">Lima</span>
+          </div>
+
+          <div class="client-card">
+            <img src="326265018_1182746662362269_2604951178957407727_n__1_.png" alt="Los Tambos Boutique"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span style="display:none;font-size:11px;font-weight:800;color:rgba(255,255,255,.8);">LOS TAMBOS BOUTIQUE</span>
+            <span class="client-location">Lima</span>
+          </div>
+
+          <div class="client-card">
+            <img src="LOGO_MONTESIERRA_FONDO_BLANCO.png" alt="Montesierpe Casa Hacienda"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span style="display:none;font-size:10px;font-weight:800;color:rgba(255,255,255,.8);">MONTESIERPE</span>
+            <span class="client-location">Arequipa</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- end s5-layout -->
+  </div>
+</div>
+
+
+<div class="slide-label" id="slideLabel">Inicio · 1 / 6</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const labels = ['Inicio','Nosotros','Ruta de Trabajo','Servicios','Aliados','Clientes'];
+
+  function buildDots() {
+    const container = document.getElementById('navDots');
+    for (let i = 0; i < total; i++) {
+      const d = document.createElement('button');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.title = labels[i];
+      d.onclick = () => goTo(i);
+      container.appendChild(d);
+    }
+  }
+
+  function updateUI() {
+    // progress bar
+    document.getElementById('progress').style.width = ((current + 1) / total * 100) + '%';
+    // slide label
+    document.getElementById('slideLabel').textContent = labels[current] + ' · ' + (current + 1) + ' / ' + total;
+    // dots
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    // arrows
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === total - 1;
+  }
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= total || idx === current) return;
+    const prev = current;
+    slides[prev].classList.remove('active');
+    slides[prev].classList.add('exit-up');
+    setTimeout(() => slides[prev].classList.remove('exit-up'), 560);
+    current = idx;
+    slides[current].classList.add('active');
+    updateUI();
+  }
+
+  function navigate(dir) {
+    const next = current + dir;
+    if (next >= 0 && next < total) goTo(next);
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+  });
+
+  // Touch/swipe
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => touchStartX = e.touches[0].clientX, { passive: true });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+  }, { passive: true });
+
+  buildDots();
+  updateUI();
+
+  // ── ROADMAP PHASE SELECTOR ──
+  function selectPhase(idx) {
+    document.querySelectorAll('.rm-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+    document.querySelectorAll('.rm-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  }
+  window.selectPhase = selectPhase;
+
+  // ── ACTIVITY TIMELINE WEEK SELECTOR ──
+  function selectWeek(w) {
+    document.querySelectorAll('.act-wk').forEach((el, i) => 
+      el.classList.toggle('active-wk', i + 1 === w)
+    );
+    document.querySelectorAll('.act-card-group').forEach(el => 
+      el.classList.toggle('active-group', el.dataset.week === String(w))
+    );
+  }
+  window.selectWeek = selectWeek;
+
+  // ── MAP TOOLTIP ──
+  function showTooltip(e, el) {
+    const tooltip = document.getElementById('mapTooltip');
+    const city = el.dataset.city;
+    const clients = el.dataset.clients;
+    tooltip.innerHTML = '<strong>' + city + '</strong>' + clients;
+    tooltip.classList.add('visible');
+    const wrap = document.getElementById('mapWrap');
+    const wrapRect = wrap.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    let tx = elRect.left - wrapRect.left + elRect.width + 10;
+    let ty = elRect.top - wrapRect.top;
+    if (tx + 220 > wrapRect.width) tx = elRect.left - wrapRect.left - 220;
+    if (ty + 60 > wrapRect.height) ty = wrapRect.height - 70;
+    tooltip.style.left = tx + 'px';
+    tooltip.style.top = ty + 'px';
+  }
+  function hideTooltip() {
+    document.getElementById('mapTooltip').classList.remove('visible');
+  }
+  window.showTooltip = showTooltip;
+  window.hideTooltip = hideTooltip;
+
+  // ── S3 ACCORDION ──
+  function toggleS3(id) {
+    const item = document.getElementById(id);
+    const btn  = item.querySelector('.s3-acc-btn');
+    const isOpen = item.classList.contains('open');
+
+    // Close all
+    document.querySelectorAll('.s3-acc-item.open').forEach(el => {
+      el.classList.remove('open');
+      el.querySelector('.s3-acc-btn').setAttribute('aria-expanded', 'false');
+    });
+
+    if (!isOpen) {
+      item.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+  window.toggleS3 = toggleS3;
+</script>
+</body>
+</html>
